@@ -1,0 +1,165 @@
+digraph UML_ClassDiagram {
+    graph [
+        rankdir=TB
+        fontname="Helvetica"
+        fontsize=11
+        splines=polyline
+        nodesep=0.6
+        ranksep=0.9
+        bgcolor="white"
+        label="Digital Circuit Simulator — UML Class Diagram"
+        labelloc=t
+        labelfontsize=14
+        labelfontname="Helvetica-Bold"
+    ]
+    node [
+        shape=record
+        fontname="Helvetica"
+        fontsize=9
+        fillcolor="lightyellow"
+        style="filled"
+    ]
+    edge [fontname="Helvetica" fontsize=8]
+
+    // ENUMERATIONS
+    NodeType [
+        fillcolor="#d0e8ff"
+        label="{«enumeration»\nNodeType|INPUT\lOUTPUT\l}"
+    ]
+    Tool [
+        fillcolor="#d0e8ff"
+        label="{«enumeration»\nTool|SELECT\lADD_AND\lADD_OR\lADD_NOT\lADD_XOR\lADD_SWITCH\lADD_LED\lWIRE\lDELETE\l}"
+    ]
+
+    // DOMAIN MODEL
+    Component [
+        fillcolor="#fff8cc"
+        label="{«abstract»\nComponent|- id : int\l- name : String\l- x, y : int\l- width, height : int\l- inputNodes : List\<NodeClass\>\l- outputNodes : List\<NodeClass\>\l|+ Component(id, name)\l+ getId() : int\l+ getName() : String\l+ setPosition(x,y) : void\l+ getInputNodes() : List\<NodeClass\>\l+ getOutputNodes() : List\<NodeClass\>\l+ evaluate() : void «abstract»\l+ render(g) : void «abstract»\l}"
+    ]
+    NodeClass [
+        label="{NodeClass|- nodeId : int\l- value : boolean\l- owner : Component\l- type : NodeType\l- relX, relY : int\l|+ NodeClass(nodeId, owner, type)\l+ getNodeId() : int\l+ getValue() : boolean\l+ setValue(v) : void\l+ getOwner() : Component\l+ getType() : NodeType\l+ getAbsolutePosition() : Point\l}"
+    ]
+    Wire [
+        label="{Wire|- wireId : int\l- sourceNode : NodeClass\l- targetNode : NodeClass\l|+ Wire(wireId, src, tgt)\l+ getSource() : NodeClass\l+ getTarget() : NodeClass\l+ propagate() : void\l+ render(g) : void\l+ isValid() : boolean\l}"
+    ]
+    Circuit [
+        label="{Circuit|- circuitId : int\l- name : String\l- components : List\<Component\>\l- wires : List\<Wire\>\l- nextNodeId : int\l- nextComponentId : int\l|+ Circuit(name)\l+ addComponent(c) : void\l+ removeComponent(c) : void\l+ addWire(w) : void\l+ removeWire(w) : void\l+ getComponents() : List\<Component\>\l+ getWires() : List\<Wire\>\l+ getSwitches() : List\<Switch\>\l+ getLEDs() : List\<LED\>\l+ getNodeById(id) : NodeClass\l+ getNextNodeId() : int\l+ reset() : void\l}"
+    ]
+    Gate [
+        fillcolor="#fff8cc"
+        label="{«abstract»\nGate|- numInputs : int\l|+ Gate(id, name, numInputs)\l+ getNumInputs() : int\l+ evaluate() : void «abstract»\l}"
+    ]
+    ANDGate [
+        label="{ANDGate||+ ANDGate(id)\l+ evaluate() : void\l}"
+    ]
+    ORGate [
+        label="{ORGate||+ ORGate(id)\l+ evaluate() : void\l}"
+    ]
+    NOTGate [
+        label="{NOTGate||+ NOTGate(id)\l+ evaluate() : void\l}"
+    ]
+    XORGate [
+        label="{XORGate||+ XORGate(id)\l+ evaluate() : void\l}"
+    ]
+    Switch [
+        label="{Switch|- state : boolean\l|+ Switch(id)\l+ toggle() : void\l+ getState() : boolean\l+ setState(s) : void\l+ evaluate() : void\l}"
+    ]
+    LED [
+        label="{LED|- lit : boolean\l- onColor : Color\l- offColor : Color\l|+ LED(id)\l+ isLit() : boolean\l+ setLit(b) : void\l+ evaluate() : void\l+ render(g) : void\l}"
+    ]
+
+    // SIMULATION
+    Simulator [
+        fillcolor="#e8ffe8"
+        label="{Simulator|- circuit : Circuit\l|+ Simulator(circuit)\l+ simulate() : void\l+ topologicalSort() : List\<Component\>\l+ detectCycle() : boolean\l- evaluateComponent(c) : void\l}"
+    ]
+    ShortCircuitDetector [
+        fillcolor="#e8ffe8"
+        label="{ShortCircuitDetector|- circuit : Circuit\l|+ ShortCircuitDetector(circuit)\l+ check() : ShortCircuitResult\l- hasMultipleDrivers(n) : boolean\l- isShortedToGround(n) : boolean\l}"
+    ]
+    ShortCircuitResult [
+        fillcolor="#e8ffe8"
+        label="{ShortCircuitResult|- hasShortCircuit : boolean\l- description : String\l- conflictingNodes : List\<NodeClass\>\l|+ isValid() : boolean\l+ getDescription() : String\l+ getConflictingNodes() : List\<NodeClass\>\l}"
+    ]
+    TruthTableGenerator [
+        fillcolor="#e8ffe8"
+        label="{TruthTableGenerator|- circuit : Circuit\l- simulator : Simulator\l|+ TruthTableGenerator(circuit, sim)\l+ generate() : TruthTable\l- getAllCombinations(n) : List\<boolean[]\>\l- captureOutputs() : boolean[]\l}"
+    ]
+    TruthTable [
+        fillcolor="#e8ffe8"
+        label="{TruthTable|- inputLabels : List\<String\>\l- outputLabels : List\<String\>\l- inputRows : List\<boolean[]\>\l- outputRows : List\<boolean[]\>\l|+ addRow(in, out) : void\l+ getInputLabels() : List\<String\>\l+ getOutputLabels() : List\<String\>\l+ getRows() : List\<boolean[]\>\l+ toCSV() : String\l}"
+    ]
+
+    // PERSISTENCE & FACTORY
+    CircuitFileManager [
+        fillcolor="#ffe8ff"
+        label="{CircuitFileManager||+ save(circuit, file) : void\l+ load(file) : Circuit\l+ exportTruthTable(tt, file) : void\l- serializeComponent(c) : JSONObject\l- serializeWire(w) : JSONObject\l- deserializeComponent(o) : Component\l- deserializeWire(o, c) : Wire\l}"
+    ]
+    ComponentFactory [
+        fillcolor="#ffe8ff"
+        label="{«static»\nComponentFactory||+ createANDGate(id) : ANDGate «static»\l+ createORGate(id) : ORGate «static»\l+ createNOTGate(id) : NOTGate «static»\l+ createXORGate(id) : XORGate «static»\l+ createSwitch(id) : Switch «static»\l+ createLED(id) : LED «static»\l}"
+    ]
+
+    // GUI
+    MainFrame [
+        fillcolor="#ffd8b0"
+        label="{MainFrame|- circuitPanel : CircuitPanel\l- toolPanel : ToolPanel\l- circuit : Circuit\l- simulator : Simulator\l- fileManager : CircuitFileManager\l- ttGenerator : TruthTableGenerator\l|+ MainFrame()\l+ initComponents() : void\l+ setupMenuBar() : void\l+ handleSave() : void\l+ handleLoad() : void\l+ handleSimulate() : void\l+ showTruthTable() : void\l+ checkShortCircuit() : void\l}"
+    ]
+    CircuitPanel [
+        fillcolor="#ffd8b0"
+        label="{CircuitPanel|- circuit : Circuit\l- pendingWire : Wire\l- selectedTool : Tool\l- pendingSourceNode : NodeClass\l|+ CircuitPanel(circuit)\l+ paintComponent(g) : void\l+ startWireDrawing(n) : void\l+ finishWireDrawing(n) : void\l+ getComponentAt(p) : Component\l+ getNodeAt(p) : NodeClass\l+ refresh() : void\l}"
+    ]
+    ToolPanel [
+        fillcolor="#ffd8b0"
+        label="{ToolPanel|- selectedTool : Tool\l|+ ToolPanel()\l+ getSelectedTool() : Tool\l+ setSelectedTool(t) : void\l}"
+    ]
+    TruthTableDialog [
+        fillcolor="#ffd8b0"
+        label="{TruthTableDialog|- truthTable : TruthTable\l- table : JTable\l|+ TruthTableDialog(parent, tt)\l+ initComponents() : void\l+ exportToCSV() : void\l}"
+    ]
+
+    // INHERITANCE (hollow triangle arrowhead)
+    edge [arrowhead=onormal arrowsize=1.2 style=solid color="#333333"]
+    Gate    -> Component
+    Switch  -> Component
+    LED     -> Component
+    ANDGate -> Gate
+    ORGate  -> Gate
+    NOTGate -> Gate
+    XORGate -> Gate
+
+    // COMPOSITION (filled diamond)
+    edge [arrowhead=none arrowtail=diamond dir=both arrowsize=1.0 style=solid color="#333333"]
+    Component -> NodeClass            [label="  1..*  owns" fontsize=8]
+    Circuit   -> Component       [label="  1..*  contains" fontsize=8]
+    Circuit   -> Wire            [label="  1..*  contains" fontsize=8]
+    MainFrame -> CircuitPanel    [label="  contains" fontsize=8]
+    MainFrame -> ToolPanel       [label="  contains" fontsize=8]
+
+    // DIRECTED ASSOCIATIONS
+    edge [arrowhead=vee arrowtail=none dir=forward style=solid color="#555555"]
+    NodeClass                 -> NodeType            [label="  typed by" fontsize=8]
+    Wire                 -> NodeClass                [label="  src/tgt" fontsize=8]
+    Simulator            -> Circuit             [label="  evaluates" fontsize=8]
+    ShortCircuitDetector -> Circuit             [label="  analyzes" fontsize=8]
+    ShortCircuitDetector -> ShortCircuitResult  [label="  produces" fontsize=8]
+    TruthTableGenerator  -> Circuit             [label="  uses" fontsize=8]
+    TruthTableGenerator  -> Simulator           [label="  drives" fontsize=8]
+    TruthTableGenerator  -> TruthTable          [label="  produces" fontsize=8]
+    CircuitFileManager   -> Circuit             [label="  serializes" fontsize=8]
+    CircuitFileManager   -> TruthTable          [label="  exports" fontsize=8]
+    MainFrame            -> Circuit             [label="  manages" fontsize=8]
+    MainFrame            -> Simulator           [label="  uses" fontsize=8]
+    MainFrame            -> CircuitFileManager  [label="  uses" fontsize=8]
+    MainFrame            -> TruthTableGenerator [label="  uses" fontsize=8]
+    MainFrame            -> ShortCircuitDetector[label="  uses" fontsize=8]
+    CircuitPanel         -> Circuit             [label="  renders" fontsize=8]
+    CircuitPanel         -> Tool                [label="  reads" fontsize=8]
+    ToolPanel            -> Tool                [label="  manages" fontsize=8]
+    TruthTableDialog     -> TruthTable          [label="  displays" fontsize=8]
+
+    // DEPENDENCY (dashed)
+    edge [arrowhead=vee style=dashed color="#888888"]
+    ComponentFactory -> Component [label="  «creates»" fontsize=8]
+    MainFrame -> TruthTableDialog [label="  «opens»" fontsize=8]
+}
