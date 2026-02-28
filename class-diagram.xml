@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.1"
+    xmlns:xmi="http://schema.omg.org/spec/XMI/2.1"
+    xmlns:uml="http://www.eclipse.org/uml2/5.0.0/UML">
+
+  <uml:Model xmi:id="model_1" name="DigitalCircuitSimulator">
+
+    <!-- ==================== ENUMERATIONS ==================== -->
+
+    <packagedElement xmi:type="uml:Enumeration" xmi:id="enum_NodeType" name="NodeType">
+      <ownedLiteral xmi:id="lit_INPUT"  name="INPUT"/>
+      <ownedLiteral xmi:id="lit_OUTPUT" name="OUTPUT"/>
+    </packagedElement>
+
+    <packagedElement xmi:type="uml:Enumeration" xmi:id="enum_Tool" name="Tool">
+      <ownedLiteral xmi:id="lit_SELECT"     name="SELECT"/>
+      <ownedLiteral xmi:id="lit_ADD_AND"    name="ADD_AND"/>
+      <ownedLiteral xmi:id="lit_ADD_OR"     name="ADD_OR"/>
+      <ownedLiteral xmi:id="lit_ADD_NOT"    name="ADD_NOT"/>
+      <ownedLiteral xmi:id="lit_ADD_XOR"    name="ADD_XOR"/>
+      <ownedLiteral xmi:id="lit_ADD_SWITCH" name="ADD_SWITCH"/>
+      <ownedLiteral xmi:id="lit_ADD_LED"    name="ADD_LED"/>
+      <ownedLiteral xmi:id="lit_WIRE"       name="WIRE"/>
+      <ownedLiteral xmi:id="lit_DELETE"     name="DELETE"/>
+    </packagedElement>
+
+    <!-- ==================== DOMAIN MODEL ==================== -->
+
+    <!-- Component (abstract) -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Component" name="Component" isAbstract="true">
+      <ownedAttribute xmi:id="attr_Component_id"          name="id"          visibility="private"   type="int"/>
+      <ownedAttribute xmi:id="attr_Component_name"        name="name"        visibility="private"   type="String"/>
+      <ownedAttribute xmi:id="attr_Component_x"           name="x"           visibility="private"   type="int"/>
+      <ownedAttribute xmi:id="attr_Component_y"           name="y"           visibility="private"   type="int"/>
+      <ownedAttribute xmi:id="attr_Component_width"       name="width"       visibility="private"   type="int"/>
+      <ownedAttribute xmi:id="attr_Component_height"      name="height"      visibility="private"   type="int"/>
+      <ownedAttribute xmi:id="attr_Component_inputNodes"  name="inputNodes"  visibility="private"   type="List&lt;Node&gt;"/>
+      <ownedAttribute xmi:id="attr_Component_outputNodes" name="outputNodes" visibility="private"   type="List&lt;Node&gt;"/>
+      <ownedOperation xmi:id="op_Component_ctor"          name="Component"   visibility="public">
+        <ownedParameter xmi:id="param_Component_ctor_id"   name="id"   type="int"/>
+        <ownedParameter xmi:id="param_Component_ctor_name" name="name" type="String"/>
+      </ownedOperation>
+      <ownedOperation xmi:id="op_Component_getId"          name="getId"          visibility="public"  returnType="int"/>
+      <ownedOperation xmi:id="op_Component_getName"        name="getName"        visibility="public"  returnType="String"/>
+      <ownedOperation xmi:id="op_Component_setPosition"    name="setPosition"    visibility="public"  returnType="void">
+        <ownedParameter name="x" type="int"/>
+        <ownedParameter name="y" type="int"/>
+      </ownedOperation>
+      <ownedOperation xmi:id="op_Component_getInputNodes"  name="getInputNodes"  visibility="public"  returnType="List&lt;Node&gt;"/>
+      <ownedOperation xmi:id="op_Component_getOutputNodes" name="getOutputNodes" visibility="public"  returnType="List&lt;Node&gt;"/>
+      <ownedOperation xmi:id="op_Component_evaluate"       name="evaluate"       visibility="public"  returnType="void" isAbstract="true"/>
+      <ownedOperation xmi:id="op_Component_render"         name="render"         visibility="public"  returnType="void" isAbstract="true">
+        <ownedParameter name="g" type="Graphics2D"/>
+      </ownedOperation>
+    </packagedElement>
+
+    <!-- Node -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Node" name="Node">
+      <ownedAttribute name="nodeId" visibility="private"  type="int"/>
+      <ownedAttribute name="value"  visibility="private"  type="boolean"/>
+      <ownedAttribute name="owner"  visibility="private"  type="Component"/>
+      <ownedAttribute name="type"   visibility="private"  type="NodeType"/>
+      <ownedAttribute name="relX"   visibility="private"  type="int"/>
+      <ownedAttribute name="relY"   visibility="private"  type="int"/>
+      <ownedOperation name="Node" visibility="public">
+        <ownedParameter name="nodeId" type="int"/>
+        <ownedParameter name="owner"  type="Component"/>
+        <ownedParameter name="type"   type="NodeType"/>
+      </ownedOperation>
+      <ownedOperation name="getNodeId"            visibility="public" returnType="int"/>
+      <ownedOperation name="getValue"             visibility="public" returnType="boolean"/>
+      <ownedOperation name="setValue"             visibility="public" returnType="void">
+        <ownedParameter name="value" type="boolean"/>
+      </ownedOperation>
+      <ownedOperation name="getOwner"             visibility="public" returnType="Component"/>
+      <ownedOperation name="getType"              visibility="public" returnType="NodeType"/>
+      <ownedOperation name="getAbsolutePosition"  visibility="public" returnType="Point"/>
+    </packagedElement>
+
+    <!-- Wire -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Wire" name="Wire">
+      <ownedAttribute name="wireId"     visibility="private" type="int"/>
+      <ownedAttribute name="sourceNode" visibility="private" type="Node"/>
+      <ownedAttribute name="targetNode" visibility="private" type="Node"/>
+      <ownedOperation name="Wire" visibility="public">
+        <ownedParameter name="wireId" type="int"/>
+        <ownedParameter name="source" type="Node"/>
+        <ownedParameter name="target" type="Node"/>
+      </ownedOperation>
+      <ownedOperation name="getSource"  visibility="public" returnType="Node"/>
+      <ownedOperation name="getTarget"  visibility="public" returnType="Node"/>
+      <ownedOperation name="propagate"  visibility="public" returnType="void"/>
+      <ownedOperation name="render"     visibility="public" returnType="void">
+        <ownedParameter name="g" type="Graphics2D"/>
+      </ownedOperation>
+      <ownedOperation name="isValid"    visibility="public" returnType="boolean"/>
+    </packagedElement>
+
+    <!-- Circuit -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Circuit" name="Circuit">
+      <ownedAttribute name="circuitId"        visibility="private" type="int"/>
+      <ownedAttribute name="name"             visibility="private" type="String"/>
+      <ownedAttribute name="components"       visibility="private" type="List&lt;Component&gt;"/>
+      <ownedAttribute name="wires"            visibility="private" type="List&lt;Wire&gt;"/>
+      <ownedAttribute name="nextNodeId"       visibility="private" type="int"/>
+      <ownedAttribute name="nextComponentId"  visibility="private" type="int"/>
+      <ownedOperation name="Circuit" visibility="public">
+        <ownedParameter name="name" type="String"/>
+      </ownedOperation>
+      <ownedOperation name="addComponent"    visibility="public" returnType="void"><ownedParameter name="c" type="Component"/></ownedOperation>
+      <ownedOperation name="removeComponent" visibility="public" returnType="void"><ownedParameter name="c" type="Component"/></ownedOperation>
+      <ownedOperation name="addWire"         visibility="public" returnType="void"><ownedParameter name="w" type="Wire"/></ownedOperation>
+      <ownedOperation name="removeWire"      visibility="public" returnType="void"><ownedParameter name="w" type="Wire"/></ownedOperation>
+      <ownedOperation name="getComponents"   visibility="public" returnType="List&lt;Component&gt;"/>
+      <ownedOperation name="getWires"        visibility="public" returnType="List&lt;Wire&gt;"/>
+      <ownedOperation name="getSwitches"     visibility="public" returnType="List&lt;Switch&gt;"/>
+      <ownedOperation name="getLEDs"         visibility="public" returnType="List&lt;LED&gt;"/>
+      <ownedOperation name="getNodeById"     visibility="public" returnType="Node"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="getNextNodeId"   visibility="public" returnType="int"/>
+      <ownedOperation name="reset"           visibility="public" returnType="void"/>
+    </packagedElement>
+
+    <!-- Gate (abstract) -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Gate" name="Gate" isAbstract="true">
+      <ownedAttribute name="numInputs" visibility="private" type="int"/>
+      <ownedOperation name="Gate" visibility="public">
+        <ownedParameter name="id"        type="int"/>
+        <ownedParameter name="name"      type="String"/>
+        <ownedParameter name="numInputs" type="int"/>
+      </ownedOperation>
+      <ownedOperation name="getNumInputs" visibility="public"  returnType="int"/>
+      <ownedOperation name="evaluate"     visibility="public"  returnType="void" isAbstract="true"/>
+    </packagedElement>
+
+    <!-- ANDGate -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_ANDGate" name="ANDGate">
+      <ownedOperation name="ANDGate" visibility="public"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="evaluate" visibility="public" returnType="void"/>
+    </packagedElement>
+
+    <!-- ORGate -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_ORGate" name="ORGate">
+      <ownedOperation name="ORGate" visibility="public"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="evaluate" visibility="public" returnType="void"/>
+    </packagedElement>
+
+    <!-- NOTGate -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_NOTGate" name="NOTGate">
+      <ownedOperation name="NOTGate" visibility="public"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="evaluate" visibility="public" returnType="void"/>
+    </packagedElement>
+
+    <!-- XORGate -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_XORGate" name="XORGate">
+      <ownedOperation name="XORGate" visibility="public"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="evaluate" visibility="public" returnType="void"/>
+    </packagedElement>
+
+    <!-- Switch -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Switch" name="Switch">
+      <ownedAttribute name="state" visibility="private" type="boolean"/>
+      <ownedOperation name="Switch"   visibility="public"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="toggle"   visibility="public" returnType="void"/>
+      <ownedOperation name="getState" visibility="public" returnType="boolean"/>
+      <ownedOperation name="setState" visibility="public" returnType="void"><ownedParameter name="state" type="boolean"/></ownedOperation>
+      <ownedOperation name="evaluate" visibility="public" returnType="void"/>
+    </packagedElement>
+
+    <!-- LED -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_LED" name="LED">
+      <ownedAttribute name="lit"      visibility="private" type="boolean"/>
+      <ownedAttribute name="onColor"  visibility="private" type="Color"/>
+      <ownedAttribute name="offColor" visibility="private" type="Color"/>
+      <ownedOperation name="LED"    visibility="public"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="isLit"  visibility="public" returnType="boolean"/>
+      <ownedOperation name="setLit" visibility="public" returnType="void"><ownedParameter name="lit" type="boolean"/></ownedOperation>
+      <ownedOperation name="evaluate" visibility="public" returnType="void"/>
+      <ownedOperation name="render"   visibility="public" returnType="void"><ownedParameter name="g" type="Graphics2D"/></ownedOperation>
+    </packagedElement>
+
+    <!-- ==================== SIMULATION ==================== -->
+
+    <!-- Simulator -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Simulator" name="Simulator">
+      <ownedAttribute name="circuit" visibility="private" type="Circuit"/>
+      <ownedOperation name="Simulator"      visibility="public"><ownedParameter name="circuit" type="Circuit"/></ownedOperation>
+      <ownedOperation name="simulate"       visibility="public"   returnType="void"/>
+      <ownedOperation name="topologicalSort" visibility="public"  returnType="List&lt;Component&gt;"/>
+      <ownedOperation name="detectCycle"    visibility="public"   returnType="boolean"/>
+      <ownedOperation name="evaluateComponent" visibility="private" returnType="void"><ownedParameter name="c" type="Component"/></ownedOperation>
+    </packagedElement>
+
+    <!-- ShortCircuitDetector -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_ShortCircuitDetector" name="ShortCircuitDetector">
+      <ownedAttribute name="circuit" visibility="private" type="Circuit"/>
+      <ownedOperation name="ShortCircuitDetector" visibility="public"><ownedParameter name="circuit" type="Circuit"/></ownedOperation>
+      <ownedOperation name="check"               visibility="public"  returnType="ShortCircuitResult"/>
+      <ownedOperation name="hasMultipleDrivers"  visibility="private" returnType="boolean"><ownedParameter name="node" type="Node"/></ownedOperation>
+      <ownedOperation name="isShortedToGround"   visibility="private" returnType="boolean"><ownedParameter name="node" type="Node"/></ownedOperation>
+    </packagedElement>
+
+    <!-- ShortCircuitResult -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_ShortCircuitResult" name="ShortCircuitResult">
+      <ownedAttribute name="hasShortCircuit"   visibility="private" type="boolean"/>
+      <ownedAttribute name="description"       visibility="private" type="String"/>
+      <ownedAttribute name="conflictingNodes"  visibility="private" type="List&lt;Node&gt;"/>
+      <ownedOperation name="isValid"              visibility="public" returnType="boolean"/>
+      <ownedOperation name="getDescription"       visibility="public" returnType="String"/>
+      <ownedOperation name="getConflictingNodes"  visibility="public" returnType="List&lt;Node&gt;"/>
+    </packagedElement>
+
+    <!-- TruthTableGenerator -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_TruthTableGenerator" name="TruthTableGenerator">
+      <ownedAttribute name="circuit"   visibility="private" type="Circuit"/>
+      <ownedAttribute name="simulator" visibility="private" type="Simulator"/>
+      <ownedOperation name="TruthTableGenerator" visibility="public">
+        <ownedParameter name="circuit"   type="Circuit"/>
+        <ownedParameter name="simulator" type="Simulator"/>
+      </ownedOperation>
+      <ownedOperation name="generate"            visibility="public"  returnType="TruthTable"/>
+      <ownedOperation name="getAllCombinations"   visibility="private" returnType="List&lt;boolean[]&gt;"><ownedParameter name="n" type="int"/></ownedOperation>
+      <ownedOperation name="captureOutputs"      visibility="private" returnType="boolean[]"/>
+    </packagedElement>
+
+    <!-- TruthTable -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_TruthTable" name="TruthTable">
+      <ownedAttribute name="inputLabels"  visibility="private" type="List&lt;String&gt;"/>
+      <ownedAttribute name="outputLabels" visibility="private" type="List&lt;String&gt;"/>
+      <ownedAttribute name="inputRows"    visibility="private" type="List&lt;boolean[]&gt;"/>
+      <ownedAttribute name="outputRows"   visibility="private" type="List&lt;boolean[]&gt;"/>
+      <ownedOperation name="addRow"          visibility="public" returnType="void">
+        <ownedParameter name="inputs"  type="boolean[]"/>
+        <ownedParameter name="outputs" type="boolean[]"/>
+      </ownedOperation>
+      <ownedOperation name="getInputLabels"  visibility="public" returnType="List&lt;String&gt;"/>
+      <ownedOperation name="getOutputLabels" visibility="public" returnType="List&lt;String&gt;"/>
+      <ownedOperation name="getRows"         visibility="public" returnType="List&lt;boolean[]&gt;"/>
+      <ownedOperation name="toCSV"           visibility="public" returnType="String"/>
+    </packagedElement>
+
+    <!-- ==================== PERSISTENCE ==================== -->
+
+    <!-- CircuitFileManager -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_CircuitFileManager" name="CircuitFileManager">
+      <ownedOperation name="save"              visibility="public"  returnType="void">
+        <ownedParameter name="circuit" type="Circuit"/>
+        <ownedParameter name="file"    type="File"/>
+      </ownedOperation>
+      <ownedOperation name="load"              visibility="public"  returnType="Circuit"><ownedParameter name="file" type="File"/></ownedOperation>
+      <ownedOperation name="exportTruthTable"  visibility="public"  returnType="void">
+        <ownedParameter name="table" type="TruthTable"/>
+        <ownedParameter name="file"  type="File"/>
+      </ownedOperation>
+      <ownedOperation name="serializeComponent"   visibility="private" returnType="JSONObject"><ownedParameter name="c" type="Component"/></ownedOperation>
+      <ownedOperation name="serializeWire"        visibility="private" returnType="JSONObject"><ownedParameter name="w" type="Wire"/></ownedOperation>
+      <ownedOperation name="deserializeComponent" visibility="private" returnType="Component"><ownedParameter name="obj" type="JSONObject"/></ownedOperation>
+      <ownedOperation name="deserializeWire"      visibility="private" returnType="Wire">
+        <ownedParameter name="obj" type="JSONObject"/>
+        <ownedParameter name="c"   type="Circuit"/>
+      </ownedOperation>
+    </packagedElement>
+
+    <!-- ==================== FACTORY ==================== -->
+
+    <!-- ComponentFactory -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_ComponentFactory" name="ComponentFactory">
+      <ownedOperation name="createANDGate" visibility="public" isStatic="true" returnType="ANDGate"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="createORGate"  visibility="public" isStatic="true" returnType="ORGate"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="createNOTGate" visibility="public" isStatic="true" returnType="NOTGate"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="createXORGate" visibility="public" isStatic="true" returnType="XORGate"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="createSwitch"  visibility="public" isStatic="true" returnType="Switch"><ownedParameter name="id" type="int"/></ownedOperation>
+      <ownedOperation name="createLED"     visibility="public" isStatic="true" returnType="LED"><ownedParameter name="id" type="int"/></ownedOperation>
+    </packagedElement>
+
+    <!-- ==================== GUI ==================== -->
+
+    <!-- MainFrame -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_MainFrame" name="MainFrame">
+      <ownedAttribute name="circuitPanel"  visibility="private" type="CircuitPanel"/>
+      <ownedAttribute name="toolPanel"     visibility="private" type="ToolPanel"/>
+      <ownedAttribute name="circuit"       visibility="private" type="Circuit"/>
+      <ownedAttribute name="simulator"     visibility="private" type="Simulator"/>
+      <ownedAttribute name="fileManager"   visibility="private" type="CircuitFileManager"/>
+      <ownedAttribute name="ttGenerator"   visibility="private" type="TruthTableGenerator"/>
+      <ownedOperation name="MainFrame"        visibility="public" returnType="void"/>
+      <ownedOperation name="initComponents"   visibility="public" returnType="void"/>
+      <ownedOperation name="setupMenuBar"     visibility="public" returnType="void"/>
+      <ownedOperation name="handleSave"       visibility="public" returnType="void"/>
+      <ownedOperation name="handleLoad"       visibility="public" returnType="void"/>
+      <ownedOperation name="handleSimulate"   visibility="public" returnType="void"/>
+      <ownedOperation name="showTruthTable"   visibility="public" returnType="void"/>
+      <ownedOperation name="checkShortCircuit" visibility="public" returnType="void"/>
+    </packagedElement>
+
+    <!-- CircuitPanel -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_CircuitPanel" name="CircuitPanel">
+      <ownedAttribute name="circuit"           visibility="private" type="Circuit"/>
+      <ownedAttribute name="pendingWire"       visibility="private" type="Wire"/>
+      <ownedAttribute name="selectedTool"      visibility="private" type="Tool"/>
+      <ownedAttribute name="pendingSourceNode" visibility="private" type="Node"/>
+      <ownedOperation name="CircuitPanel"       visibility="public"><ownedParameter name="circuit" type="Circuit"/></ownedOperation>
+      <ownedOperation name="paintComponent"     visibility="public"    returnType="void"><ownedParameter name="g" type="Graphics"/></ownedOperation>
+      <ownedOperation name="startWireDrawing"   visibility="public"    returnType="void"><ownedParameter name="node" type="Node"/></ownedOperation>
+      <ownedOperation name="finishWireDrawing"  visibility="public"    returnType="void"><ownedParameter name="node" type="Node"/></ownedOperation>
+      <ownedOperation name="getComponentAt"     visibility="public"    returnType="Component"><ownedParameter name="p" type="Point"/></ownedOperation>
+      <ownedOperation name="getNodeAt"          visibility="public"    returnType="Node"><ownedParameter name="p" type="Point"/></ownedOperation>
+      <ownedOperation name="refresh"            visibility="public"    returnType="void"/>
+    </packagedElement>
+
+    <!-- ToolPanel -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_ToolPanel" name="ToolPanel">
+      <ownedAttribute name="selectedTool" visibility="private" type="Tool"/>
+      <ownedOperation name="ToolPanel"       visibility="public" returnType="void"/>
+      <ownedOperation name="getSelectedTool" visibility="public" returnType="Tool"/>
+      <ownedOperation name="setSelectedTool" visibility="public" returnType="void"><ownedParameter name="t" type="Tool"/></ownedOperation>
+    </packagedElement>
+
+    <!-- TruthTableDialog -->
+    <packagedElement xmi:type="uml:Class" xmi:id="class_TruthTableDialog" name="TruthTableDialog">
+      <ownedAttribute name="truthTable" visibility="private" type="TruthTable"/>
+      <ownedAttribute name="table"      visibility="private" type="JTable"/>
+      <ownedOperation name="TruthTableDialog" visibility="public">
+        <ownedParameter name="parent" type="Frame"/>
+        <ownedParameter name="tt"     type="TruthTable"/>
+      </ownedOperation>
+      <ownedOperation name="initComponents" visibility="public" returnType="void"/>
+      <ownedOperation name="exportToCSV"    visibility="public" returnType="void"/>
+    </packagedElement>
+
+    <!-- ==================== GENERALIZATIONS ==================== -->
+
+    <packagedElement xmi:type="uml:Generalization" xmi:id="gen_Gate_Component"    specific="class_Gate"    general="class_Component"/>
+    <packagedElement xmi:type="uml:Generalization" xmi:id="gen_Switch_Component"  specific="class_Switch"  general="class_Component"/>
+    <packagedElement xmi:type="uml:Generalization" xmi:id="gen_LED_Component"     specific="class_LED"     general="class_Component"/>
+    <packagedElement xmi:type="uml:Generalization" xmi:id="gen_ANDGate_Gate"      specific="class_ANDGate" general="class_Gate"/>
+    <packagedElement xmi:type="uml:Generalization" xmi:id="gen_ORGate_Gate"       specific="class_ORGate"  general="class_Gate"/>
+    <packagedElement xmi:type="uml:Generalization" xmi:id="gen_NOTGate_Gate"      specific="class_NOTGate" general="class_Gate"/>
+    <packagedElement xmi:type="uml:Generalization" xmi:id="gen_XORGate_Gate"      specific="class_XORGate" general="class_Gate"/>
+
+    <!-- ==================== ASSOCIATIONS ==================== -->
+
+    <!-- Component owns Nodes (composition) -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_Component_Node" name="owns">
+      <memberEnd xmi:idref="attr_Component_inputNodes"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Node_owner" type="class_Component" aggregation="composite"/>
+    </packagedElement>
+
+    <!-- Node typed by NodeType -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_Node_NodeType" name="typed by">
+      <memberEnd xmi:idref="assocEnd_Node_NodeType_node"/>
+      <memberEnd xmi:idref="assocEnd_Node_NodeType_type"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Node_NodeType_node" type="class_Node"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Node_NodeType_type" type="enum_NodeType"/>
+    </packagedElement>
+
+    <!-- Wire -> Node (source) -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_Wire_source" name="source">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Wire_source_wire"   type="class_Wire"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Wire_source_node"   type="class_Node"/>
+    </packagedElement>
+
+    <!-- Wire -> Node (target) -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_Wire_target" name="target">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Wire_target_wire"   type="class_Wire"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Wire_target_node"   type="class_Node"/>
+    </packagedElement>
+
+    <!-- Circuit contains Components (composition) -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_Circuit_Component" name="contains">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Circuit_comp_circuit"   type="class_Circuit"   aggregation="composite"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Circuit_comp_component" type="class_Component"/>
+    </packagedElement>
+
+    <!-- Circuit contains Wires (composition) -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_Circuit_Wire" name="contains">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Circuit_wire_circuit" type="class_Circuit" aggregation="composite"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Circuit_wire_wire"    type="class_Wire"/>
+    </packagedElement>
+
+    <!-- Simulator -> Circuit -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_Simulator_Circuit" name="evaluates">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Sim_circuit_sim"     type="class_Simulator"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_Sim_circuit_circuit" type="class_Circuit"/>
+    </packagedElement>
+
+    <!-- ShortCircuitDetector -> Circuit -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_SCD_Circuit" name="analyzes">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_SCD_circuit_scd"     type="class_ShortCircuitDetector"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_SCD_circuit_circuit" type="class_Circuit"/>
+    </packagedElement>
+
+    <!-- ShortCircuitDetector -> ShortCircuitResult -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_SCD_Result" name="produces">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_SCD_result_scd"    type="class_ShortCircuitDetector"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_SCD_result_result" type="class_ShortCircuitResult"/>
+    </packagedElement>
+
+    <!-- TruthTableGenerator -> Circuit -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_TTG_Circuit" name="uses">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_TTG_circuit_ttg"     type="class_TruthTableGenerator"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_TTG_circuit_circuit" type="class_Circuit"/>
+    </packagedElement>
+
+    <!-- TruthTableGenerator -> Simulator -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_TTG_Simulator" name="drives">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_TTG_sim_ttg" type="class_TruthTableGenerator"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_TTG_sim_sim" type="class_Simulator"/>
+    </packagedElement>
+
+    <!-- TruthTableGenerator -> TruthTable -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_TTG_TruthTable" name="produces">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_TTG_tt_ttg" type="class_TruthTableGenerator"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_TTG_tt_tt"  type="class_TruthTable"/>
+    </packagedElement>
+
+    <!-- CircuitFileManager -> Circuit -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_CFM_Circuit" name="serializes/deserializes">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_CFM_circuit_cfm"     type="class_CircuitFileManager"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_CFM_circuit_circuit" type="class_Circuit"/>
+    </packagedElement>
+
+    <!-- MainFrame contains CircuitPanel (composition) -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_MainFrame_CircuitPanel" name="contains">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_MF_cp_mf" type="class_MainFrame"   aggregation="composite"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_MF_cp_cp" type="class_CircuitPanel"/>
+    </packagedElement>
+
+    <!-- MainFrame contains ToolPanel (composition) -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_MainFrame_ToolPanel" name="contains">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_MF_tp_mf" type="class_MainFrame" aggregation="composite"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_MF_tp_tp" type="class_ToolPanel"/>
+    </packagedElement>
+
+    <!-- MainFrame -> Circuit -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_MainFrame_Circuit" name="manages">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_MF_c_mf" type="class_MainFrame"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_MF_c_c"  type="class_Circuit"/>
+    </packagedElement>
+
+    <!-- CircuitPanel -> Circuit -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_CircuitPanel_Circuit" name="renders">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_CP_c_cp" type="class_CircuitPanel"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_CP_c_c"  type="class_Circuit"/>
+    </packagedElement>
+
+    <!-- TruthTableDialog -> TruthTable -->
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_TTDialog_TruthTable" name="displays">
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_TTD_tt_ttd" type="class_TruthTableDialog"/>
+      <ownedEnd xmi:type="uml:Property" xmi:id="assocEnd_TTD_tt_tt"  type="class_TruthTable"/>
+    </packagedElement>
+
+  </uml:Model>
+</xmi:XMI>
