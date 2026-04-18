@@ -22,7 +22,7 @@ public class LED extends Component {
         if (!inputNodes.isEmpty()) {
             Node in = inputNodes.get(0);
             if (in.getNodeNumber() == -1) {
-                // Open LED connection implicitly goes to ground
+                // Per spec: open LED input defaults to GND (false) — LED stays off
                 this.lit = false;
                 in.setValue(false);
             } else {
