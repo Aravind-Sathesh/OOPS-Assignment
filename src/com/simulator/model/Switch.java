@@ -7,7 +7,6 @@ public class Switch extends Component {
     public Switch(int id) {
         super(id, "Switch");
         this.state = false;
-        // The evaluate method dictates open-switch connection defaults
     }
 
     public void toggle() {
@@ -27,7 +26,7 @@ public class Switch extends Component {
         if (!outputNodes.isEmpty()) {
             Node outNode = outputNodes.get(0);
             if (outNode.getNodeNumber() == -1) {
-                // Open switch defaults to VCC (true) as per design document
+                // Per spec: open switch output defaults to VCC (true)
                 outNode.setValue(true);
             } else {
                 outNode.setValue(state);
